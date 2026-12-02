@@ -1,3 +1,19 @@
+# [5.1.0](https://github.com/erikvullings/mithril-materialized/compare/v5.0.3...v5.1.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **collapsible:** use accessible disclosure controls ([cf0c2ba](https://github.com/erikvullings/mithril-materialized/commit/cf0c2babe5e8eb88b8e91230f9a20ccdb4a19dce))
+* **example:** improve search and navigation ([9ebbe76](https://github.com/erikvullings/mithril-materialized/commit/9ebbe76a38f313d2442e8cb9dfa2f830547bcd0f))
+* **select:** preserve spaces and improve disabled styling ([6eae856](https://github.com/erikvullings/mithril-materialized/commit/6eae85612cb108cd7e3939bf6abc054d6227a3a3))
+
+
+### Features
+
+* add named themes and modernize checkboxes ([e4b800f](https://github.com/erikvullings/mithril-materialized/commit/e4b800f74039bc83ab07f295a140e37e160e4710))
+* add reusable search and lean CSS foundation ([6c0babb](https://github.com/erikvullings/mithril-materialized/commit/6c0babb8d61eeb28011eb814fa28bff1bb48e6c0))
+* modernize checkbox styling and accessibility ([d8c244b](https://github.com/erikvullings/mithril-materialized/commit/d8c244bee3026421f7b705bb41430c96e183eda6))
+
 ## [5.0.3](https://github.com/erikvullings/mithril-materialized/compare/v5.0.2...v5.0.3) (2026-10-30)
 
 
