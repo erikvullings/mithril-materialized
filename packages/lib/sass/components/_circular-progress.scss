@@ -163,7 +163,7 @@ $circular-progress-label-large: 14px !default;
 }
 
 // Dark theme support
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   .circular-progress {
     .circular-progress__circle--track {
       opacity: 0.15;

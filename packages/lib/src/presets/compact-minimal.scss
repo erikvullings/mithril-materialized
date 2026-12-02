@@ -22,6 +22,10 @@
   --mm-control-padding-block: 4px;
   --mm-control-font-size: 0.8125rem;
   --mm-control-line-height: 1.35;
+  --mm-checkbox-size: 14px;
+  --mm-checkbox-row-height: 20px;
+  --mm-checkbox-gap: 6px;
+  --mm-checkbox-border-width: 1px;
   --mm-confirm-button-size: var(--mm-control-height);
   --mm-confirm-button-min-size: var(--mm-control-height);
   --mm-body-font-size: 0.9375rem;
@@ -560,29 +564,9 @@
   .search-select-option-label {
     box-sizing: border-box;
     gap: var(--mm-space-1);
-    min-height: var(--mm-menu-item-height);
+    min-height: max(var(--mm-menu-item-height), var(--mm-checkbox-row-height));
     padding-inline: var(--mm-space-2);
     font-size: var(--mm-control-font-size);
-  }
-
-  .search-select-option-label input[type="checkbox"] {
-    flex: 0 0 14px;
-    width: 14px;
-    height: 14px;
-    margin: 0;
-    border-width: 1px;
-  }
-
-  .search-select-option-label input[type="checkbox"] + span {
-    height: auto;
-    padding-left: 0;
-    line-height: var(--mm-control-line-height);
-  }
-
-  .search-select-option-label input[type="checkbox"]:checked::after {
-    top: -3px;
-    left: 2px;
-    font-size: 10px;
   }
 
   .autocomplete-content li .highlight,
@@ -592,41 +576,12 @@
     font-weight: 600;
   }
 
-  [type="checkbox"] + span:not(.lever),
   [type="radio"]:not(:checked) + span,
   [type="radio"]:checked + span {
     height: 20px;
     padding-left: 24px;
     font-size: var(--mm-control-font-size);
     line-height: 20px;
-  }
-
-  [type="checkbox"] + span:not(.lever)::before,
-  [type="checkbox"]:not(.filled-in) + span:not(.lever)::after {
-    top: 0;
-    width: 14px;
-    height: 14px;
-    margin-top: 2px;
-  }
-
-  [type="checkbox"]:checked + span:not(.lever)::before {
-    top: -2px;
-    left: -4px;
-    width: 9px;
-    height: 17px;
-  }
-
-  [type="checkbox"].filled-in:not(:checked) + span:not(.lever)::after,
-  [type="checkbox"].filled-in:checked + span:not(.lever)::after {
-    width: 16px;
-    height: 16px;
-  }
-
-  [type="checkbox"].filled-in:checked + span:not(.lever)::before {
-    top: -1px;
-    left: 0;
-    width: 7px;
-    height: 11px;
   }
 
   [type="radio"] + span::before,
@@ -1484,6 +1439,10 @@
     --mm-menu-item-height: 40px;
     --mm-navigation-item-height: 40px;
 
+    .mm-checkbox {
+      min-height: max(44px, var(--mm-checkbox-row-height));
+    }
+
     .input-field input.number-input:not(.browser-default) {
       padding-inline-end: 84px;
     }
@@ -1523,7 +1482,6 @@
       transform: none;
     }
 
-    [type="checkbox"] + span:not(.lever),
     [type="radio"]:not(:checked) + span,
     [type="radio"]:checked + span {
       min-height: 40px;

@@ -716,6 +716,21 @@ describe('DataTable Component', () => {
   });
 
   describe('Selection', () => {
+    test('names selection controls and exposes partial selection as mixed', () => {
+      m.mount(container, {
+        view: () => m(DataTable<TestUser>(), {
+          data: mockUsers,
+          columns: mockColumns,
+          selection: { mode: 'multiple', selectedKeys: ['1'], getRowKey: (row: TestUser) => String(row.id) },
+        }),
+      });
+      const header = container.querySelector('thead input') as HTMLInputElement;
+      expect(header.indeterminate).toBe(true);
+      expect(header).toHaveAttribute('aria-checked', 'mixed');
+      expect(header).toHaveAttribute('aria-label', 'Select all rows');
+      expect(container.querySelector('tbody input')).toHaveAttribute('aria-label', 'Select row 1');
+    });
+
     test('renders selection checkboxes when selection is enabled', () => {
       const selection: DataTableSelection<TestUser> = {
         mode: 'multiple',

@@ -5,6 +5,7 @@ import seaImage from '../../assets/search-select-sea.svg';
 import {
   Select,
   Options,
+  InputCheckbox,
   Switch,
   RadioButtons,
   Dropdown,
@@ -68,6 +69,9 @@ export const SelectionPage = () => {
     projectCheckedIds: [101, 102] as number[],
     asyncCheckedIds: [] as number[],
     checked: true,
+    checkboxChecked: false,
+    checkboxMixed: true,
+    termsAccepted: false,
     // Likert Scale state
     happiness: 3,
     satisfaction: undefined as number | undefined,
@@ -411,6 +415,44 @@ m(SearchSelect<string>, {
         }),
 
         m('h3.header[id=options]', 'Options'),
+        m('p', 'Checkboxes keep rich labels separate from the box. Mixed state and compact density are controlled independently.'),
+        m('.row', [
+          m(InputCheckbox, {
+            label: m('strong', 'Select notifications'),
+            description: 'Initially mixed. Activate to select all notifications.',
+            name: 'notifications',
+            checked: state.checkboxChecked,
+            mixed: state.checkboxMixed,
+            onchange: (checked: boolean) => {
+              state.checkboxChecked = checked;
+              state.checkboxMixed = false;
+            },
+          }),
+          m(InputCheckbox, { label: 'Compact checkbox', compact: true }),
+          m(InputCheckbox, { label: 'Disabled checkbox', checked: true, disabled: true }),
+          m(InputCheckbox, {
+            label: 'Accept the terms',
+            name: 'terms',
+            required: true,
+            checked: state.termsAccepted,
+            description: 'Required before submitting the form.',
+            error: state.termsAccepted ? undefined : 'Please accept the terms.',
+            onchange: (checked: boolean) => { state.termsAccepted = checked; },
+          }),
+        ]),
+        m(HighlightedCodeBlock, {
+          code: `m(InputCheckbox, {
+  label: m('strong', 'Select notifications'),
+  name: 'notifications',
+  checked: state.checked,
+  mixed: state.mixed,
+  compact: true,
+  onchange: checked => {
+    state.checked = checked;
+    state.mixed = false;
+  },
+})`,
+        }),
         m(
           '.row',
           m(Options<string>, {

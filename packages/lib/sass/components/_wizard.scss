@@ -343,7 +343,7 @@
 }
 
 // Dark theme adjustments
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   .wizard-step.error {
     .wizard-step-title {
       color: #f48fb1;

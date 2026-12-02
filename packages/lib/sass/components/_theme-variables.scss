@@ -106,7 +106,7 @@ body {
 }
 
 // Dark theme
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   --mm-primary-color: #80cbc4;
   --mm-primary-color-light: #b2dfdb;
   --mm-primary-color-dark: #4db6ac;

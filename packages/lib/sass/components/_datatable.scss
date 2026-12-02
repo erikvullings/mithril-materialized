@@ -227,13 +227,9 @@
       justify-content: center;
     }
 
-    input[type="checkbox"] {
-      opacity: 1;
-      position: relative;
-      left: auto;
-      top: auto;
-      transform: none;
-      margin-right: 0;
+    label.mm-checkbox {
+      display: inline-grid;
+      column-gap: 0;
     }
   }
 
@@ -444,7 +440,7 @@
 // Dark theme specific adjustments
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .datatable-container,
-  [data-theme="dark"] .datatable-container {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) .datatable-container {
     .datatable.fixed-header thead th {
       border-bottom: 1px solid var(--mm-border-color);
     }

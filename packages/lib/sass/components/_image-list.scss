@@ -65,7 +65,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       z-index: 2;
       
-      [data-theme="dark"] & {
+      :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       }
       
@@ -109,7 +109,7 @@
   overflow: hidden;
   background: var(--mm-surface-variant-color, #e0e0e0);
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     background: var(--mm-surface-variant-color, #424242);
   }
   
@@ -151,7 +151,7 @@
   opacity: 1;
   transition: opacity 0.3s ease;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     background: linear-gradient(
       90deg,
       var(--mm-surface-variant-color, #424242) 25%,
@@ -233,7 +233,7 @@
   justify-content: center;
   z-index: 3;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     background: rgba(0, 0, 0, 0.7);
     color: var(--mm-text-primary, rgba(255, 255, 255, 0.87));
   }
@@ -243,7 +243,7 @@
     transform: scale(1.1);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     
-    [data-theme="dark"] & {
+    :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
       background: rgba(0, 0, 0, 0.9);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }

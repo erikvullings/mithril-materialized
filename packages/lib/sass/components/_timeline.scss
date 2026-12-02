@@ -270,7 +270,7 @@ $timeline-colors: (
   background: var(--mm-divider-color, rgba(0, 0, 0, 0.12));
   flex-shrink: 0;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     background: var(--mm-divider-color, rgba(255, 255, 255, 0.12));
   }
   
@@ -311,7 +311,7 @@ $timeline-colors: (
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     margin: 4px 0;
     
-    [data-theme="dark"] & {
+    :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
       background: var(--mm-surface-variant-color, #424242);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     }
@@ -325,7 +325,7 @@ $timeline-colors: (
   margin-bottom: 4px;
   font-weight: 500;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     color: var(--mm-text-secondary, rgba(255, 255, 255, 0.7));
   }
 }
@@ -339,7 +339,7 @@ $timeline-colors: (
   align-items: center;
   height: 24px;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     color: var(--mm-text-secondary, rgba(255, 255, 255, 0.7));
   }
 }
@@ -352,7 +352,7 @@ $timeline-colors: (
   margin-bottom: 4px;
   line-height: 1.4;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     color: var(--mm-text-primary, rgba(255, 255, 255, 0.87));
   }
 }
@@ -363,7 +363,7 @@ $timeline-colors: (
   line-height: 1.5;
   margin: 0;
   
-  [data-theme="dark"] & {
+  :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
     color: var(--mm-text-secondary, rgba(255, 255, 255, 0.7));
   }
 }

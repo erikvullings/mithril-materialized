@@ -1,7 +1,13 @@
 import m, { FactoryComponent } from 'mithril';
 import { MaterialIcon } from './material-icon';
 
-export type Theme = 'light' | 'dark' | 'auto';
+export type BuiltInTheme = 'light' | 'dark' | 'auto';
+export type Theme = BuiltInTheme | (string & {});
+
+export interface ThemeDefinition {
+  base: 'light' | 'dark';
+  vars: Record<string, string>;
+}
 
 export interface ThemeSwitcherI18n {
   /** Label for the theme switcher */
@@ -40,7 +46,7 @@ export interface ThemeSwitcherAttrs {
   /** Current theme selection */
   theme?: Theme;
   /** Callback when theme changes */
-  onThemeChange?: (theme: Theme) => void;
+  onThemeChange?: (theme: BuiltInTheme) => void;
   /** Show labels on the toggle buttons */
   showLabels?: boolean;
   /** Custom class for the container */
@@ -55,6 +61,64 @@ export interface ThemeSwitcherAttrs {
 export class ThemeManager {
   private static currentTheme: Theme = 'auto';
   private static useLocalStorage: boolean = true;
+  private static themes = new Map<string, ThemeDefinition>();
+  private static appliedStyles = new Map<string, { value: string; priority: string; applied: string }>();
+
+  /**
+   * Register a named theme. Variable names must start with --mm-.
+   * Register before initialization to restore a saved named theme with its overrides.
+   */
+  static register(name: string, definition: ThemeDefinition): void {
+    if (!name || name === 'light' || name === 'dark' || name === 'auto') {
+      throw new Error('A custom theme must have a non-empty name other than light, dark, or auto.');
+    }
+    if (definition.base !== 'light' && definition.base !== 'dark') {
+      throw new Error('A custom theme base must be light or dark.');
+    }
+    if (Object.keys(definition.vars).some((name) => !name.startsWith('--mm-') || name.length === 5)) {
+      throw new Error('Custom theme variables must start with --mm-.');
+    }
+    this.themes.set(name, { base: definition.base, vars: { ...definition.vars } });
+    if (this.currentTheme === name && typeof document !== 'undefined') {
+      this.applyTheme(name);
+    }
+  }
+
+  private static applyTheme(theme: Theme): void {
+    const root = document.documentElement;
+    for (const [name, previous] of this.appliedStyles) {
+      if (root.style.getPropertyValue(name) === previous.applied && !root.style.getPropertyPriority(name)) {
+        if (previous.value) {
+          root.style.setProperty(name, previous.value, previous.priority);
+        } else {
+          root.style.removeProperty(name);
+        }
+      }
+    }
+    this.appliedStyles.clear();
+    root.removeAttribute('data-mm-theme-base');
+
+    if (theme === 'auto') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', theme);
+    }
+
+    const definition = this.themes.get(theme);
+    if (definition) {
+      root.setAttribute('data-mm-theme-base', definition.base);
+      for (const [name, value] of Object.entries({ ...definition.vars, 'color-scheme': definition.base })) {
+        const previous = {
+          value: root.style.getPropertyValue(name),
+          priority: root.style.getPropertyPriority(name),
+          applied: '',
+        };
+        root.style.setProperty(name, value);
+        previous.applied = root.style.getPropertyValue(name);
+        this.appliedStyles.set(name, previous);
+      }
+    }
+  }
 
   /**
    * Configure whether ThemeManager should use localStorage for persistence.
@@ -79,15 +143,7 @@ export class ThemeManager {
    */
   static setTheme(theme: Theme, persist?: boolean): void {
     this.currentTheme = theme;
-    const root = document.documentElement;
-
-    if (theme === 'auto') {
-      // Remove explicit theme, let CSS media query handle it
-      root.removeAttribute('data-theme');
-    } else {
-      // Set explicit theme
-      root.setAttribute('data-theme', theme);
-    }
+    this.applyTheme(theme);
 
     // Store preference in localStorage if enabled
     const shouldPersist = persist ?? this.useLocalStorage;
@@ -112,7 +168,9 @@ export class ThemeManager {
    */
   static getEffectiveTheme(): 'light' | 'dark' {
     if (this.currentTheme !== 'auto') {
-      return this.currentTheme;
+      if (this.currentTheme === 'light') return 'light';
+      if (this.currentTheme === 'dark') return 'dark';
+      return this.themes.get(this.currentTheme)?.base ?? 'light';
     }
 
     // Check CSS media query for auto mode
@@ -133,8 +191,8 @@ export class ThemeManager {
 
     if (this.useLocalStorage) {
       try {
-        const stored = localStorage.getItem('mm-theme') as Theme;
-        if (stored && ['light', 'dark', 'auto'].includes(stored)) {
+        const stored = localStorage.getItem('mm-theme');
+        if (stored) {
           savedTheme = stored;
         }
       } catch (e) {
@@ -182,7 +240,7 @@ export const ThemeSwitcher: FactoryComponent<ThemeSwitcherAttrs> = () => {
       const { theme = ThemeManager.getTheme(), onThemeChange, showLabels = true, className, i18n } = attrs;
       const labels = { ...defaultI18n, ...i18n };
 
-      const handleThemeChange = (newTheme: Theme) => {
+      const handleThemeChange = (newTheme: BuiltInTheme) => {
         ThemeManager.setTheme(newTheme);
         if (onThemeChange) {
           onThemeChange(newTheme);

@@ -219,7 +219,7 @@
 }
 
 // Dark theme specific adjustments
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   .file-upload-area {
     &.drag-over {
       background: var(--mm-primary-color-dark, rgba(38, 166, 154, 0.2));

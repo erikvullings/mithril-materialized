@@ -302,7 +302,7 @@ interface TableHeaderAttrs<T = Record<string, any>> {
 const TableHeader = <T = Record<string, any>>(): Component<TableHeaderAttrs<T>> => {
   return {
     view: ({ attrs }: Vnode<TableHeaderAttrs<T>>) => {
-      const { columns, selection, sort, allSelected, helpers } = attrs;
+      const { columns, selection, sort, allSelected, someSelected, helpers } = attrs;
 
       return m(
         'thead',
@@ -314,6 +314,8 @@ const TableHeader = <T = Record<string, any>>(): Component<TableHeaderAttrs<T>> 
                   selection.mode === 'multiple' &&
                     m(InputCheckbox, {
                       checked: allSelected,
+                      mixed: someSelected && !allSelected,
+                      'aria-label': 'Select all rows',
                       onchange: helpers.handleSelectAll,
                       className: '',
                     }),
@@ -426,6 +428,7 @@ const TableRow = <T = Record<string, any>>(): Component<TableRowAttrs<T>> => {
             m('td.selection-checkbox', [
               m(InputCheckbox, {
                 checked: isSelected,
+                'aria-label': `Select row ${index + 1}`,
                 onchange: (checked: boolean) => helpers.handleSelectionChange(rowKey, checked),
                 className: '',
               }),

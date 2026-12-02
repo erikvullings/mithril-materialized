@@ -73,12 +73,13 @@ const DropdownOption = <T extends string | number>({
     m(
       'label',
       {
-        class: 'search-select-option-label',
+        class: `search-select-option-label${showCheckbox ? ' mm-checkbox' : ''}`,
       },
       [
         showCheckbox &&
           m('input', {
             type: 'checkbox',
+            className: 'mm-checkbox__input',
             checked: selectedIds.includes(option.id),
             disabled: option.disabled,
             onchange: (e: Event) => {
@@ -86,9 +87,14 @@ const DropdownOption = <T extends string | number>({
               onToggle(option);
             },
           }),
+        showCheckbox && m('span.mm-checkbox__box', { 'aria-hidden': 'true' }),
         m(
           'span',
-          { class: option.img ? 'search-select-option-with-image' : undefined },
+          {
+            class:
+              [showCheckbox ? 'mm-checkbox__label' : '', option.img ? 'search-select-option-with-image' : '']
+                .filter(Boolean).join(' ') || undefined,
+          },
           [optionLabel, option.img && m('img.search-select-option-image', { src: option.img, alt: '' })]
         ),
       ]

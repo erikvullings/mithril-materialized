@@ -69,7 +69,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       z-index: 2;
       
-      [data-theme="dark"] & {
+      :is([data-theme="dark"], [data-mm-theme-base="dark"]) & {
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       }
     }
@@ -157,7 +157,7 @@
       animation: masonry-shimmer 1.5s infinite;
     }
     
-    [data-theme="dark"] &::after {
+    :is([data-theme="dark"], [data-mm-theme-base="dark"]) &::after {
       background: linear-gradient(
         90deg,
         transparent,

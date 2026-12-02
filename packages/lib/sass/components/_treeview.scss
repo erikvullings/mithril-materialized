@@ -22,7 +22,7 @@
 }
 
 // Dark theme
-[data-theme="dark"], 
+:is([data-theme="dark"], [data-mm-theme-base="dark"]),
 .dark-theme,
 body.dark {
   --tree-bg-color: #1e1e1e;

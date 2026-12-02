@@ -2,7 +2,7 @@
 
 Mithril Materialized has two independent presentation axes:
 
-1. **Color theme**: light, dark, or auto.
+1. **Color theme**: light, dark, auto, or a custom name.
 2. **Density preset**: default spacious styling or Compact Minimal.
 
 Do not model Compact Minimal as a fourth color theme. It can be combined with every color theme.
@@ -29,6 +29,23 @@ ThemeManager.setTheme('auto');
 `auto` removes the explicit `data-theme` attribute and follows `prefers-color-scheme`. ThemeManager persists the preference to local storage by default. Call `ThemeManager.setUseLocalStorage(false)` before initialization when application state should own persistence.
 
 Use `ThemeSwitcher` for light/dark/auto controls or `ThemeToggle` for a simple light/dark button.
+
+### Named themes
+
+Register named themes before initialization so a saved preference receives its overrides:
+
+```typescript
+ThemeManager.register('midnight', {
+  base: 'dark',
+  vars: { '--mm-primary-color': '#a5b4fc', '--mm-surface-color': '#18181b' },
+});
+ThemeManager.initialize('auto');
+ThemeManager.setTheme('midnight');
+```
+
+The root receives `data-theme="midnight"`, the registered base's styles and `color-scheme`, and the supplied `--mm-*` properties as inline overrides. Switching themes restores the previous inline values. Re-registering an active name applies its new definition. `light`, `dark`, and `auto` are reserved names.
+
+Registration is optional: `setTheme('brand')` still sets `data-theme="brand"` for application CSS. Unregistered names resolve to light for `getEffectiveTheme()` and `ThemeToggle`; define their CSS and native color scheme yourself. Named preferences persist like built-in preferences.
 
 ## Compact Minimal
 

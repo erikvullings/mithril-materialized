@@ -189,7 +189,7 @@ nav.breadcrumb .breadcrumb-icon {
 }
 
 // Dark theme adjustments
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   .breadcrumb-link {
     color: var(--mm-primary-color, #80cbc4);
     

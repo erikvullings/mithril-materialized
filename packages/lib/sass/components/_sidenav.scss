@@ -615,7 +615,7 @@ ul.sidenav.right-aligned li > a:not(.btn):not(.btn-large):not(.btn-flat):not(.bt
 }
 
 // Dark theme support
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   .sidenav-hamburger {
     background: var(--mm-surface-color, #1e1e1e);
 

@@ -27,9 +27,9 @@ describe('SearchSelect option images', () => {
     expect(image).toHaveClass('search-select-option-image');
     expect(image.parentElement).toHaveTextContent('Mountains');
     expect(image.previousSibling?.textContent).toBe('Mountains');
-    expect(rows[0].querySelector('label > input + span')).toBe(image.parentElement);
+    expect(rows[0].querySelector('label > .mm-checkbox__label')).toBe(image.parentElement);
     expect(rows[2].querySelector('img')).toBeNull();
-    expect(rows[2].querySelector('label > span')).not.toHaveClass('search-select-option-with-image');
+    expect(rows[2].querySelector('label > .mm-checkbox__label')).not.toHaveClass('search-select-option-with-image');
     expect(rows[3]).toHaveClass('disabled');
     expect(rows[3].querySelector('img')).toHaveAttribute('src', '/icons/closed.svg');
     expect(rows[3].querySelector('input')).toBeDisabled();

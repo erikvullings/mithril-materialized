@@ -23,7 +23,7 @@
   }
 }
 
-[data-theme='dark'] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   .toggle-group {
     border-color: var(--mm-border-color, #555);
 

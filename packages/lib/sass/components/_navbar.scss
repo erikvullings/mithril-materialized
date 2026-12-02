@@ -219,7 +219,7 @@ nav {
 }
 
 // Dark theme support
-[data-theme="dark"] {
+:is([data-theme="dark"], [data-mm-theme-base="dark"]) {
   nav ul li.active {
     background-color: rgba(38, 166, 154, 0.2);
 
