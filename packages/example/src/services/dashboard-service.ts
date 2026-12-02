@@ -99,6 +99,7 @@ export const searchIndex: SearchEntry[] = [
   // Selections
   { title: 'Selections', page: 'Forms', route: '/selections' },
   { title: 'Select', page: 'Selections', route: '/selections', hash: 'select' },
+  { title: 'Checkbox (InputCheckbox)', page: 'Selections', route: '/selections', hash: 'options' },
   { title: 'RadioButtons', page: 'Selections', route: '/selections', hash: 'radiobuttons' },
   { title: 'LikertScale', page: 'Selections', route: '/selections', hash: 'likert' },
   { title: 'Switch', page: 'Selections', route: '/selections', hash: 'switch' },

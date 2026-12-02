@@ -37,6 +37,28 @@ document.documentElement.dataset.mmPreset = 'compact-minimal';
 
 The preset provides compact typography, controls, forms, menus, navigation, dialogs, tables, pickers, feedback, and display components while retaining larger targets for coarse pointers.
 
+### Checkbox migration (breaking CSS/markup change)
+
+Checkbox styles are now opt-in. Plain `input[type="checkbox"]` elements retain native appearance and remain in flow. `InputCheckbox`, `Options`, DataTable, Select, and SearchSelect use the scoped structure automatically; update matching library JavaScript and CSS together.
+
+`InputCheckbox` keeps `checked`, `onchange(checked)`, `inputId`, row `className`, and Mithril `key`. Labels now accept Mithril children and are always separate from the decorative box. Add `mixed: true` for indeterminate selection, `compact: true` for local compact sizing, `describedBy` (or `aria-describedby`) for external helper IDs, and `aria-label` or `aria-labelledby` for controls without visible labels. `description` is associated automatically. `name` sets the native form field name, not the accessible name. Mixed state takes precedence over `checked` and leaves the native input unchecked for form submission; activation checks it and emits `true`. Update both controlled props in the callback.
+
+Use `required: true` for native checkbox validation and supply `error` from application validation state to show an associated message and mark the input invalid. `Options` uses a native fieldset and legend, and no longer creates its own form; `isMandatory` is a visual group marker, not a rule requiring every checkbox.
+
+The box has fixed geometry in unchecked, checked and mixed states. Customize inherited `--mm-checkbox-size` (18px), `--mm-checkbox-row-height` (25px minimum), `--mm-checkbox-gap` (10px), `--mm-checkbox-border-width` (2px), and `--mm-checkbox-radius` (2px). Colors use the current theme and optional `--mm-checkbox-border-color`, `--mm-checkbox-background`, `--mm-checkbox-checked-color`, and `--mm-checkbox-mark-color` overrides. Compact Minimal uses a 14px box and a 20px minimum row; coarse pointers retain a minimum 44px target.
+
+Replace legacy `input + span` / `.filled-in` markup and selectors with:
+
+```html
+<label class="mm-checkbox">
+  <input type="checkbox" class="mm-checkbox__input" />
+  <span class="mm-checkbox__box" aria-hidden="true"></span>
+  <span class="mm-checkbox__label">Receive notifications</span>
+</label>
+```
+
+The native input remains in the grid, transparent but keyboard-focusable and clickable. The separate box shows a dashed border for keyboard focus. No global hiding rule or absolute positioning is applied to checkbox inputs. Raw mixed checkboxes still require the native `indeterminate` DOM property; the component synchronizes this for you. There is no longer a separate `.filled-in` visual variant.
+
 ## Installation
 
 ```bash

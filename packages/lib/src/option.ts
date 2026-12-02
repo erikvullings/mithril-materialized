@@ -1,18 +1,39 @@
-import m, { Vnode, FactoryComponent, Attributes, Component } from 'mithril';
+import m, { Children, FactoryComponent, Attributes, Component } from 'mithril';
 import { HelperText } from './label';
 import { uniqueId } from './utils';
 
 export interface InputCheckboxAttrs extends Attributes {
-  /** Optional event handler when a checkbox is clicked */
+  /** Optional event handler when the native checkbox changes */
   onchange?: (checked: boolean) => void;
-  /** Label of the checkbox, can be a string or Vnode */
-  label?: string | Vnode<any, any>;
+  /** Visible label content, rendered separately from the decorative box */
+  label?: Children;
   /** If true, the checkbox is checked */
   checked?: boolean;
+  /** Show a mixed state. Activation checks the checkbox and emits true. */
+  mixed?: boolean;
+  /** Use compact desktop geometry (coarse-pointer targets remain larger) */
+  compact?: boolean;
   /** If true, the checkbox is disabled */
   disabled?: boolean;
+  /** Require this checkbox for native form validation */
+  required?: boolean;
   /** Optional input id for the checkbox */
   inputId?: string;
+  /** Classes applied to the outer row. Defaults to 'col s12'. */
+  className?: string;
+  /** Native form field name, not the accessible label */
+  name?: string;
+  /** Accessible name for a checkbox without a visible label */
+  'aria-label'?: string;
+  /** IDs of elements providing the accessible name */
+  'aria-labelledby'?: string;
+  /** IDs of external descriptions; combined with the generated description ID */
+  describedBy?: string;
+  'aria-describedby'?: string;
+  /** Optional helper text */
+  description?: string;
+  /** Validation error supplied by the application */
+  error?: string;
 }
 
 /** Component to show a check box */
@@ -20,28 +41,60 @@ export const InputCheckbox: FactoryComponent<InputCheckboxAttrs> = () => {
   let checkboxId: string | undefined;
 
   return {
-    view: ({ attrs: { className = 'col s12', onchange, label, checked, disabled, description, style, inputId } }) => {
+    view: ({ attrs }) => {
+      const {
+        className = 'col s12',
+        onchange,
+        label,
+        checked,
+        mixed = false,
+        compact,
+        disabled,
+        required,
+        description,
+        error,
+        style,
+        inputId,
+        name,
+        describedBy,
+      } = attrs;
       if (!checkboxId) checkboxId = inputId || uniqueId();
+      const descriptionId = `${checkboxId}-description`;
+      const errorId = `${checkboxId}-error`;
+      const descriptionIds =
+        [describedBy, attrs['aria-describedby'], description && descriptionId, error && errorId]
+          .filter(Boolean).join(' ') || undefined;
+      const syncMixed = ({ dom }: { dom: Element }) => {
+        (dom as HTMLInputElement).indeterminate = mixed;
+      };
       return m(
         'div',
-        { className, style },
-        m('label', { for: checkboxId, style: { position: 'relative', display: 'inline-block' } }, [
-          m('input[type=checkbox][tabindex=0]', {
-            className: disabled ? 'disabled' : undefined,
+        {
+          className: [className, compact ? 'mm-checkbox--compact' : ''].filter(Boolean).join(' ') || undefined,
+          style,
+        },
+        m('label.mm-checkbox', { for: checkboxId }, [
+          m('input.mm-checkbox__input[type=checkbox]', {
             id: checkboxId,
-            checked,
+            name,
+            checked: mixed ? false : checked,
             disabled,
-            onclick: onchange
-              ? (e: Event) => {
-                  if (e.target && typeof (e.target as HTMLInputElement).checked !== 'undefined') {
-                    onchange((e.target as HTMLInputElement).checked);
-                  }
-                }
-              : undefined,
+            required,
+            'aria-label': attrs['aria-label'],
+            'aria-labelledby': attrs['aria-labelledby'],
+            'aria-describedby': descriptionIds,
+            'aria-invalid': error ? 'true' : undefined,
+            'aria-checked': mixed ? 'mixed' : undefined,
+            oncreate: syncMixed,
+            onupdate: syncMixed,
+            onchange: (e: Event) => onchange?.((e.currentTarget as HTMLInputElement).checked),
           }),
-          label ? (typeof label === 'string' ? m('span', label) : label) : undefined,
+          m('span.mm-checkbox__box', { 'aria-hidden': 'true' }),
+          label != null && m('span.mm-checkbox__label', label),
         ]),
-        description && m(HelperText, { className: 'input-checkbox-desc', helperText: description })
+        description &&
+          m('div', { id: descriptionId }, m(HelperText, { className: 'input-checkbox-desc', helperText: description })),
+        error && m('div.mm-checkbox__error[role=alert]', { id: errorId }, error)
       );
     },
   };
@@ -187,8 +240,10 @@ export const Options = <T extends string | number>(): Component<OptionsAttrs<T>>
         optionItems.map(({ props }) => props.className)
       );
 
-      return m('div', { id: state.componentId, className: cn, style }, [
-        label && m('h5.form-group-label', label + (isMandatory ? ' *' : '')),
+      return m('div', { id: state.componentId, className: cn, style }, m('fieldset.mm-options', {
+        'aria-describedby': description ? `${state.componentId}-description` : undefined,
+      }, [
+        label && m('legend.form-group-label', label + (isMandatory ? ' *' : '')),
         showSelectAll &&
           m('div.select-all-controls', { style: { marginBottom: '10px' } }, [
             m(
@@ -215,9 +270,9 @@ export const Options = <T extends string | number>(): Component<OptionsAttrs<T>>
               selectNoneText
             ),
           ]),
-        description && m(HelperText, { helperText: description }),
-        m('form', { action: '#', className: optionsUseGrid ? 'row' : undefined }, optionsContent),
-      ]);
+        description && m('div', { id: `${state.componentId}-description` }, m(HelperText, { helperText: description })),
+        m('div', { className: optionsUseGrid ? 'row' : undefined }, optionsContent),
+      ]));
     },
   };
 };

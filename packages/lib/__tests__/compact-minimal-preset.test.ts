@@ -129,10 +129,6 @@ describe('compact minimal preset contract', () => {
       /\.search-select-option-label\s*\{[^}]*padding-inline:\s*var\(--mm-space-2\)/s
     );
     expect(source).toMatch(
-      /\.search-select-option-label input\[type="checkbox"\]\s*\{[^}]*flex:\s*0 0 14px[^}]*margin:\s*0/s
-    );
-    expect(source).toMatch(/\.search-select-option-label input\[type="checkbox"\] \+ span\s*\{[^}]*padding-left:\s*0/s);
-    expect(source).toMatch(
       /\.likert-scale__anchor,[^{]*\{[^}]*font-size:\s*var\(--mm-control-font-size\)/s
     );
     expect(source).toMatch(/\.timepicker-plate\s*\{[^}]*inset-inline-start:\s*50%/s);

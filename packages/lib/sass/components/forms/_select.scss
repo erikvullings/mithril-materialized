@@ -469,43 +469,16 @@ input[type="text"].search-select-input:not(.browser-default) {
   // Ensure it inherits the same padding as regular dropdown items
   min-height: var(--mm-dropdown-item-height, 50px);
 
-  input[type="checkbox"] {
-    margin-right: 8px;
-    position: relative;
-    // Reset any default checkbox styles
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--mm-border-color, #9e9e9e);
-    border-radius: 2px;
-    background-color: transparent;
-
-    &:checked {
-      background-color: var(--mm-primary-color, #2196F3);
-      border-color: var(--mm-primary-color, #2196F3);
-
-      &:after {
-        content: '✓';
-        color: white;
-        font-size: 12px;
-        position: absolute;
-        top: -2px;
-        left: 2px;
-      }
-    }
-
-    &:focus {
-      outline: 2px solid var(--mm-primary-color, #2196F3);
-      outline-offset: 2px;
-    }
+  &.mm-checkbox {
+    display: grid;
+    min-height: max(var(--mm-checkbox-row-height, 25px), var(--mm-dropdown-item-height, 50px));
   }
 
-  span {
+  > span:not(.mm-checkbox__box) {
     flex: 1;
   }
 
-  .search-select-option-with-image,
-  input[type="checkbox"] + .search-select-option-with-image {
+  .search-select-option-with-image {
     display: flex;
     align-items: center;
     min-height: 32px;

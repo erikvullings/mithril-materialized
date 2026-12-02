@@ -39,6 +39,26 @@ document.documentElement.dataset.mmPreset = 'compact-minimal';
 
 The preset compacts typography, controls, forms, menus, navigation, dialogs, tables, pickers, feedback, and display components. Light, dark, and automatic color themes remain independent of density.
 
+### Checkbox migration (breaking CSS/markup change)
+
+Checkbox styling is now scoped to `.mm-checkbox`; unrelated native checkboxes remain visible and in flow. Update library JavaScript and CSS together. `InputCheckbox`, `Options`, DataTable, Select, and SearchSelect adopt the new structure automatically. Replace legacy raw `input + span` / `.filled-in` markup with:
+
+```html
+<label class="mm-checkbox">
+  <input type="checkbox" class="mm-checkbox__input" />
+  <span class="mm-checkbox__box" aria-hidden="true"></span>
+  <span class="mm-checkbox__label">Receive notifications</span>
+</label>
+```
+
+The transparent native input stays in the grid and supports pointer and keyboard interaction; the separate box shows a dashed border for keyboard focus. One fixed-size box renders unchecked, checked and mixed states, with color-only transitions. The `.filled-in` variant is retired.
+
+`InputCheckbox` accepts rich Mithril children as `label`, `compact`, `mixed`, native form `name`, `aria-label`, `aria-labelledby`, and `describedBy` / `aria-describedby`. Existing row `className`, `style`, `key`, `inputId`, `checked`, and boolean `onchange` remain supported. `description` is associated automatically. Use an ARIA label when omitting the visible label; `name` is not an accessible name. `mixed` overrides `checked` and leaves the native input unchecked for form submission. Activation checks it and emits `true`; update both controlled props in the callback. Raw mixed inputs still need the native `indeterminate` DOM property, which the component synchronizes on creation and updates.
+
+Use `required: true` for native checkbox validation and supply `error` from application validation state to show an associated message and mark the input invalid. `Options` uses a native fieldset and legend, and no longer creates its own form; `isMandatory` is a visual group marker, not a rule requiring every checkbox.
+
+Inherited sizing tokens are `--mm-checkbox-size` (18px), `--mm-checkbox-row-height` (25px minimum), `--mm-checkbox-gap` (10px), `--mm-checkbox-border-width` (2px), and `--mm-checkbox-radius` (2px). Both `compact: true` and Compact Minimal use 14px boxes, 20px minimum rows and 6px gaps; coarse-pointer targets remain at least 44px. Override tokens using row `style` or consumer CSS. Theme-aware color overrides are `--mm-checkbox-border-color`, `--mm-checkbox-background`, `--mm-checkbox-checked-color`, and `--mm-checkbox-mark-color`.
+
 ## Installation
 
 ```bash

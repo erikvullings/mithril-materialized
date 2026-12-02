@@ -2,6 +2,17 @@
 
 /* Shared styles for form groups (Options and RadioButtons components) */
 
+.mm-options {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mm-options > legend {
+  padding: 0;
+}
+
 /* New grid-based style for horizontal and consistent alignment */
 .grid-container {
   display: grid;

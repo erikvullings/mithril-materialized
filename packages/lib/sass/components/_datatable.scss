@@ -227,13 +227,9 @@
       justify-content: center;
     }
 
-    input[type="checkbox"] {
-      opacity: 1;
-      position: relative;
-      left: auto;
-      top: auto;
-      transform: none;
-      margin-right: 0;
+    label.mm-checkbox {
+      display: inline-grid;
+      column-gap: 0;
     }
   }
 

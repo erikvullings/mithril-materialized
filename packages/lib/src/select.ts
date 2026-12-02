@@ -273,11 +273,12 @@ export const Select = <T extends string | number>(): Component<SelectAttrs<T>> =
               [
                 multiple
                   ? m(
-                      'label',
+                      'label.mm-checkbox',
                       { for: option.id },
                       m('input', {
                         id: option.id,
                         type: 'checkbox',
+                        className: 'mm-checkbox__input',
                         tabindex: -1,
                         checked: selectedIds.includes(option.id),
                         disabled: option.disabled ? true : undefined,
@@ -285,7 +286,8 @@ export const Select = <T extends string | number>(): Component<SelectAttrs<T>> =
                           e.stopPropagation();
                         },
                       }),
-                      m('span', option.label)
+                      m('span.mm-checkbox__box', { 'aria-hidden': 'true' }),
+                      m('span.mm-checkbox__label', option.label)
                     )
                   : m('span', option.label),
               ].filter(Boolean)
@@ -332,11 +334,12 @@ export const Select = <T extends string | number>(): Component<SelectAttrs<T>> =
                 [
                   multiple
                     ? m(
-                        'label',
+                        'label.mm-checkbox',
                         { for: option.id },
                         m('input', {
                           id: option.id,
                           type: 'checkbox',
+                          className: 'mm-checkbox__input',
                           tabindex: -1,
                           checked: selectedIds.includes(option.id),
                           disabled: option.disabled ? true : undefined,
@@ -344,7 +347,8 @@ export const Select = <T extends string | number>(): Component<SelectAttrs<T>> =
                             e.stopPropagation();
                           },
                         }),
-                        m('span', option.label)
+                        m('span.mm-checkbox__box', { 'aria-hidden': 'true' }),
+                        m('span.mm-checkbox__label', option.label)
                       )
                     : m('span', option.label),
                 ].filter(Boolean)

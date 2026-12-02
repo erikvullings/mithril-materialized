@@ -100,7 +100,7 @@ describe('form grid defaults', () => {
   ])('$name does not add a second grid gutter to its internal choices', ({ component, attrs }) => {
     const { container } = render(component, attrs);
 
-    expect(container.querySelector('form .col')).toBeNull();
+    expect(container.querySelector('form .col, fieldset.mm-options .col')).toBeNull();
   });
 
   it.each([
@@ -124,6 +124,6 @@ describe('form grid defaults', () => {
   ])('$name gives grid option columns a compensating row', ({ component, attrs }) => {
     const { container } = render(component, attrs);
 
-    expect(container.querySelector('form')).toHaveClass('row');
+    expect(container.querySelector('form, fieldset.mm-options .row')).toHaveClass('row');
   });
 });
