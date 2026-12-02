@@ -389,7 +389,7 @@ m(SearchSelect<number>, {
 });
 ```
 
-`SearchSelect` uses combobox/listbox ARIA roles and supports `ArrowDown`, `ArrowUp`, `Enter`/`Space`, and `Escape`.
+`SearchSelect` uses combobox/listbox ARIA roles and supports `ArrowDown`, `ArrowUp`, `Enter`, and `Escape`. Space opens the closed trigger and inserts a space in the search field.
 
 Pass `multiple: false` for searchable single selection. Choosing an option replaces the current value, and `onchange` continues to receive an array. Group headings use each option's `group` property and remain aligned with filtered options:
 

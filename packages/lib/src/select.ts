@@ -467,6 +467,7 @@ export const Select = <T extends string | number>(): Component<SelectAttrs<T>> =
           m(
             '.select-wrapper',
             {
+              className: disabled ? 'disabled' : undefined,
               onkeydown: disabled ? undefined : (e: KeyboardEvent) => handleKeyDown(e, attrs),
             },
             [

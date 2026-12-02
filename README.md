@@ -509,6 +509,7 @@ m(SearchSelect<string>, {
 - Trigger uses `role="combobox"` with `aria-expanded` and `aria-haspopup="listbox"`
 - Option list uses `role="listbox"`; options use `role="option"` and `aria-selected`
 - Keyboard navigation supports `ArrowDown`, `ArrowUp`, `Enter`/`Space`, and `Escape`
+- In the `SearchSelect` text field, Space inserts a space; Enter selects or creates an option.
 
 > **Note**: The date range picker is now fully implemented with comprehensive validation and formatting support.
 

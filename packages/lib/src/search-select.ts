@@ -443,13 +443,14 @@ export const SearchSelect = <T extends string | number>(
       const selectedOptions = sortOptions(selectedOptionsUnsorted, attrs.sortSelected);
 
       // Safely filter options
-      const filteredOptions = allOptions.filter(
+      const filterOptions = () => allOptions.filter(
         (option) =>
           (option.label || option.id.toString()).toLowerCase().includes((state.searchTerm || '').toLowerCase()) &&
           (multiple === false || !selectedIds.includes(option.id))
       );
 
       // Apply display limit if configured
+      const filteredOptions = filterOptions();
       const totalFilteredCount = filteredOptions.length;
       const displayedOptions = maxDisplayedOptions ? filteredOptions.slice(0, maxDisplayedOptions) : filteredOptions;
       const isTruncated = maxDisplayedOptions && totalFilteredCount > maxDisplayedOptions;
@@ -468,10 +469,10 @@ export const SearchSelect = <T extends string | number>(
       });
 
       // Check if we should show the "add new option" element
-      const showAddNew =
-        oncreateNewOption &&
-        state.searchTerm &&
-        !displayedOptions.some((o) => (o.label || o.id.toString()).toLowerCase() === state.searchTerm.toLowerCase());
+      const canAddNew = (options: InputOption<T>[]) =>
+        !!oncreateNewOption && !!state.searchTerm &&
+        !options.some((o) => (o.label || o.id.toString()).toLowerCase() === state.searchTerm.toLowerCase());
+      const showAddNew = canAddNew(displayedOptions);
 
       // While typing, keep the first enabled match active so Enter's target is visible.
       if (!state.isOpen || !state.searchTerm) {
@@ -620,14 +621,18 @@ export const SearchSelect = <T extends string | number>(
                     state.focusedIndex = -1;
                     return;
                   }
+                  if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) return;
+                  const filtered = filterOptions();
+                  const keyboardOptions = maxDisplayedOptions ? filtered.slice(0, maxDisplayedOptions) : filtered;
+                  const keyboardAddNew = canAddNew(keyboardOptions);
                   if (e.key === 'Enter' && state.focusedIndex < 0 && state.searchTerm) {
                     // Enter after typing selects the first enabled match without arrowing to it first.
-                    const firstMatch = displayedOptions.find((option) => !option.disabled);
+                    const firstMatch = keyboardOptions.find((option) => !option.disabled);
                     e.preventDefault();
                     e.stopPropagation();
                     if (firstMatch) {
                       toggleOption(firstMatch, attrs);
-                    } else if (showAddNew) {
+                    } else if (keyboardAddNew) {
                       await createAndSelectOption(attrs);
                     }
                     return;
@@ -635,7 +640,7 @@ export const SearchSelect = <T extends string | number>(
                   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                     state.highlightFirstMatch = false;
                   }
-                  const action = handleKeyDown(e, displayedOptions, !!showAddNew);
+                  const action = handleKeyDown(e, keyboardOptions, keyboardAddNew);
                   if (e.defaultPrevented) {
                     e.stopPropagation();
                   }
@@ -643,8 +648,8 @@ export const SearchSelect = <T extends string | number>(
                     await loadAsyncOptions(attrs, state.searchTerm);
                   } else if (action === 'selectAction' && oncreateNewOption) {
                     await createAndSelectOption(attrs);
-                  } else if (action === 'selectFocused' && state.focusedIndex < displayedOptions.length) {
-                    toggleOption(displayedOptions[state.focusedIndex], attrs);
+                  } else if (action === 'selectFocused' && state.focusedIndex < keyboardOptions.length) {
+                    toggleOption(keyboardOptions[state.focusedIndex], attrs);
                   }
                 },
                 role: 'combobox',
