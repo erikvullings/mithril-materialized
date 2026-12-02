@@ -141,7 +141,8 @@ li.mm-search-li {
   border-bottom: none;
 }
 
-.mm-search-result:hover {
+.mm-search-result:hover,
+.mm-search-result[aria-selected='true'] {
   background: var(--mm-row-hover, rgba(0, 0, 0, 0.04));
 }
 

@@ -32,12 +32,22 @@ const navigateTo = (entry: SearchEntry) => {
 
 const isActive = (route: string) => m.route.get().startsWith(route);
 
+const disableSearchCorrections = (dom: Element) => {
+  const input = dom.querySelector<HTMLInputElement>('input');
+  if (!input) return;
+  (input as HTMLInputElement & { autocorrect: boolean }).autocorrect = false;
+  input.spellcheck = false;
+  input.setAttribute('autocorrect', 'off');
+  input.setAttribute('spellcheck', 'false');
+};
+
 export const Layout: FactoryComponent = () => {
   let isDesktop = window.innerWidth >= DESKTOP_BP;
   let sidenavOpen = isDesktop;
   let hamburgerElement: HTMLButtonElement | undefined;
   let searchQuery = '';
   let showSearchResults = false;
+  let activeSearchIndex = -1;
   const openGroups = new Set<DashboardGroup>(['general', 'forms', 'components', 'display', 'styling']);
 
   const onResize = () => {
@@ -58,6 +68,13 @@ export const Layout: FactoryComponent = () => {
   };
 
   const pages = () => dashboardSvc.getList().filter((d) => d.visible);
+  const selectSearchResult = (entry: SearchEntry) => {
+    navigateTo(entry);
+    searchQuery = '';
+    showSearchResults = false;
+    activeSearchIndex = -1;
+    if (!isDesktop) sidenavOpen = false;
+  };
   const focusNavigation = () => {
     document
       .querySelector<HTMLElement>('.mm-layout > .sidenav a, .mm-layout > .sidenav button, .mm-layout > .sidenav input')
@@ -108,20 +125,55 @@ export const Layout: FactoryComponent = () => {
           [
             // ── Search ─────────────────────────────────────────────────
             m('li.mm-search-li', [
-              m('.mm-search', [
+              m('.mm-search', {
+                oncreate: ({ dom }) => disableSearchCorrections(dom),
+                onupdate: ({ dom }) => disableSearchCorrections(dom),
+              }, [
                 m(TextInput, {
                   className: 'mm-search-field',
                   placeholder: 'Search components',
                   iconName: 'search',
                   value: searchQuery,
                   canClear: true,
+                  autocomplete: 'off',
+                  autocapitalize: 'none',
+                  role: 'combobox',
+                  'aria-label': 'Search components',
+                  'aria-autocomplete': 'list',
+                  'aria-expanded': showSearchResults && results.length > 0 ? 'true' : 'false',
+                  'aria-controls': 'mm-component-search-results',
+                  'aria-activedescendant': showSearchResults && activeSearchIndex >= 0
+                    ? `mm-component-search-result-${activeSearchIndex}` : undefined,
                   oninput: (value: string) => {
                     searchQuery = value || '';
                     showSearchResults = searchQuery.trim().length > 0;
+                    activeSearchIndex = -1;
+                  },
+                  onkeydown: (event: KeyboardEvent) => {
+                    if (event.isComposing) return;
+                    const currentResults = filteredResults();
+                    if (event.key === 'Escape' && showSearchResults) {
+                      event.preventDefault();
+                      showSearchResults = false;
+                      activeSearchIndex = -1;
+                    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && currentResults.length) {
+                      event.preventDefault();
+                      showSearchResults = true;
+                      activeSearchIndex = event.key === 'ArrowDown'
+                        ? (activeSearchIndex + 1) % currentResults.length
+                        : (activeSearchIndex <= 0 ? currentResults.length - 1 : activeSearchIndex - 1);
+                      requestAnimationFrame(() => {
+                        document.getElementById(`mm-component-search-result-${activeSearchIndex}`)?.scrollIntoView({ block: 'nearest' });
+                      });
+                    } else if (event.key === 'Enter' && showSearchResults && activeSearchIndex >= 0 && currentResults[activeSearchIndex]) {
+                      event.preventDefault();
+                      selectSearchResult(currentResults[activeSearchIndex]);
+                    }
                   },
                   onblur: () => {
                     setTimeout(() => {
                       showSearchResults = false;
+                      activeSearchIndex = -1;
                       m.redraw();
                     }, 180);
                   },
@@ -130,17 +182,16 @@ export const Layout: FactoryComponent = () => {
                   results.length > 0 &&
                   m(
                     '.mm-search-results',
-                    results.map((entry) =>
+                    { id: 'mm-component-search-results', role: 'listbox' },
+                    results.map((entry, index) =>
                       m(
                         '.mm-search-result',
                         {
-                          onmousedown: (e: MouseEvent) => {
-                            e.preventDefault();
-                            navigateTo(entry);
-                            searchQuery = '';
-                            showSearchResults = false;
-                            if (!isDesktop) sidenavOpen = false;
-                          },
+                          id: `mm-component-search-result-${index}`,
+                          role: 'option',
+                          'aria-selected': index === activeSearchIndex ? 'true' : 'false',
+                          onmousedown: (e: MouseEvent) => e.preventDefault(),
+                          onclick: () => selectSearchResult(entry),
                         },
                         [m('span.mm-search-result-title', entry.title), m('span.mm-search-result-page', entry.page)]
                       )

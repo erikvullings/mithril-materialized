@@ -27,6 +27,14 @@ export const NavigationPage = () => {
     },
   };
 
+  const setFilter = (filter: string, selected: boolean) => {
+    if (selected) {
+      state.selectedFilters.add(filter);
+    } else {
+      state.selectedFilters.delete(filter);
+    }
+  };
+
   const breadcrumbItems = [
     { text: 'Home', href: '/home', icon: 'home' },
     { text: 'Navigation', href: '/navigation' },
@@ -274,37 +282,19 @@ m(Sidenav, {
                       text: 'Show Active',
                       selected: state.selectedFilters.has('filter1'),
                       value: 'filter1',
-                      onSelect: (value, selected) => {
-                        if (selected) {
-                          state.selectedFilters.add(value);
-                        } else {
-                          state.selectedFilters.delete(value);
-                        }
-                      },
+                      onSelect: (_value, selected) => setFilter('filter1', selected),
                     },
                     {
                       text: 'Show Archived',
                       selected: state.selectedFilters.has('filter2'),
                       value: 'filter2',
-                      onSelect: (value, selected) => {
-                        if (selected) {
-                          state.selectedFilters.add(value);
-                        } else {
-                          state.selectedFilters.delete(value);
-                        }
-                      },
+                      onSelect: (_value, selected) => setFilter('filter2', selected),
                     },
                     {
                       text: 'Show Favorites',
                       selected: state.selectedFilters.has('filter3'),
                       value: 'filter3',
-                      onSelect: (value, selected) => {
-                        if (selected) {
-                          state.selectedFilters.add(value);
-                        } else {
-                          state.selectedFilters.delete(value);
-                        }
-                      },
+                      onSelect: (_value, selected) => setFilter('filter3', selected),
                     },
                   ],
                   submenuMode: 'checkbox',
@@ -321,24 +311,24 @@ m(Sidenav, {
                       text: 'Grid View',
                       selected: state.selectedView === 'grid',
                       value: 'grid',
-                      onSelect: (value) => {
-                        state.selectedView = value;
+                      onSelect: () => {
+                        state.selectedView = 'grid';
                       },
                     },
                     {
                       text: 'List View',
                       selected: state.selectedView === 'list',
                       value: 'list',
-                      onSelect: (value) => {
-                        state.selectedView = value;
+                      onSelect: () => {
+                        state.selectedView = 'list';
                       },
                     },
                     {
                       text: 'Compact View',
                       selected: state.selectedView === 'compact',
                       value: 'compact',
-                      onSelect: (value) => {
-                        state.selectedView = value;
+                      onSelect: () => {
+                        state.selectedView = 'compact';
                       },
                     },
                   ],
@@ -401,9 +391,9 @@ m(Sidenav, {
         text: 'Show Active',
         selected: state.filters.has('active'),
         value: 'active',
-        onSelect: (value, selected) => {
-          if (selected) state.filters.add(value);
-          else state.filters.delete(value);
+        onSelect: (_value, selected) => {
+          if (selected) state.filters.add('active');
+          else state.filters.delete('active');
         }
       },
       // ... more checkbox items
@@ -422,7 +412,7 @@ m(Sidenav, {
         icon: 'grid_view',
         selected: state.viewMode === 'grid',
         value: 'grid',
-        onSelect: (value) => { state.viewMode = value; }
+        onSelect: () => { state.viewMode = 'grid'; }
       },
       // ... more radio options
     ],
