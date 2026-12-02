@@ -73,6 +73,36 @@ describe('SearchSelect Enter without a highlighted option', () => {
     expect(onchange).toHaveBeenCalledWith(['drought']);
   });
 
+  it('uses the latest multiword query if Enter arrives before the next redraw', () => {
+    const onchange = vi.fn();
+    const attrs = {
+      label: 'Scenario', multiple: false,
+      options: [{ id: 'surge', label: 'Storm surge' }, { id: 'warning', label: 'Storm warning' }],
+      onchange,
+    };
+    const { input } = openAndType(attrs, '');
+    input.value = 'Storm warning';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+
+    expect(onchange).toHaveBeenCalledWith(['warning']);
+  });
+
+  it('creates the latest multiword query if Enter arrives before the next redraw', async () => {
+    const onchange = vi.fn();
+    const oncreateNewOption = vi.fn((term: string) => ({ id: term, label: term }));
+    const attrs = { label: 'Scenario', multiple: false, options, onchange, oncreateNewOption };
+    const { input } = openAndType(attrs, '');
+    input.value = 'Coastal flood';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(oncreateNewOption).toHaveBeenCalledWith('Coastal flood');
+    expect(onchange).toHaveBeenCalledWith(['Coastal flood']);
+  });
+
   it('does nothing when nothing matches and creation is not enabled', () => {
     const onchange = vi.fn();
     const attrs = { label: 'Scenario type', multiple: false, options, onchange };

@@ -63,8 +63,10 @@ select {
 
   input.select-dropdown,
   button.select-dropdown {
-    &:focus {
+    &:focus-visible {
       border-bottom: 1px solid variables.$input-focus-color;
+      outline: var(--mm-focus-ring-width, 2px) solid var(--mm-focus-ring-color, var(--mm-primary-color, #26a69a));
+      outline-offset: 2px;
     }
     position: relative;
     cursor: pointer;
@@ -124,21 +126,22 @@ select {
 
 // Disabled styles
 select:disabled {
-  color: variables.$input-disabled-color;
+  color: var(--mm-text-disabled, variables.$input-disabled-color);
 }
 
 .select-wrapper.disabled {
-  + label {
-    color: variables.$input-disabled-color;
+  + label,
+  .select-inline-label {
+    color: var(--mm-text-disabled, variables.$input-disabled-color);
   }
   .caret {
-    fill: variables.$input-disabled-color;
+    fill: var(--mm-text-disabled, variables.$input-disabled-color);
   }
 }
 
 .select-wrapper input.select-dropdown:disabled,
 .select-wrapper button.select-dropdown:disabled {
-  color: variables.$input-disabled-color;
+  color: var(--mm-text-disabled, variables.$input-disabled-color);
   cursor: default;
   user-select: none;
 }
@@ -176,11 +179,6 @@ select:disabled {
     align-items: center;
     overflow: visible;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-    &:focus-within {
-      border-color: var(--mm-primary-color, #2196f3);
-      box-shadow: 0 0 0 1px var(--mm-primary-color, #2196f3);
-    }
 
     input.select-dropdown,
     button.select-dropdown {
