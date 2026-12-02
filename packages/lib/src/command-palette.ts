@@ -1,5 +1,5 @@
 import m, { type Attributes, type FactoryComponent } from 'mithril';
-import { createSelectionInteraction } from './combobox';
+import { createSelectionInteraction, setNativeSearchSuggestions } from './combobox';
 import { Dialog } from './dialog';
 import { Icon } from './icon';
 import type { ModalCloseReason } from './modal';
@@ -24,6 +24,8 @@ export interface CommandPaletteAttrs<T extends string | number> extends Attribut
   placeholder?: string;
   emptyText?: string;
   noResultsText?: string;
+  /** Disable native text suggestions; defaults to true. Set false to restore them. */
+  suppressNativeSuggestions?: boolean;
   isOpen?: boolean;
   defaultOpen?: boolean;
   /** Receives visibility requests in controlled and uncontrolled modes. */
@@ -271,7 +273,12 @@ export const CommandPalette = <
               id: inputId,
               type: 'search',
               role: 'combobox',
-              autocomplete: 'off',
+              oncreate: ({ dom }) => {
+                setNativeSearchSuggestions(dom as HTMLInputElement, attrs.suppressNativeSuggestions === false);
+              },
+              onupdate: ({ dom }) => {
+                setNativeSearchSuggestions(dom as HTMLInputElement, attrs.suppressNativeSuggestions === false);
+              },
               placeholder: attrs.placeholder ?? 'Type a command',
               'aria-label': attrs.placeholder ?? 'Type a command',
               'aria-autocomplete': 'list',

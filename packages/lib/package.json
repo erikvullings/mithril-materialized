@@ -20,6 +20,7 @@
     "./umd": "./dist/index.umd.js",
     "./index.css": "./dist/index.css",
     "./index.min.css": "./dist/index.min.css",
+    "./foundation.css": "./dist/foundation.css",
     "./core.css": "./dist/core.css",
     "./components.css": "./dist/components.css",
     "./forms.css": "./dist/forms.css",
@@ -40,7 +41,7 @@
   "scripts": {
     "build": "rollup -c rollup.config.mjs && npm run build:css-min",
     "build:css-min": "sass --no-source-map --style=compressed --no-charset ./src/index.scss ./dist/index.min.css && npm run build:css-modules",
-    "build:css-modules": "sass --no-source-map ./src/core.scss ./dist/core.css && sass --no-source-map ./src/components.scss ./dist/components.css && sass --no-source-map ./src/forms.scss ./dist/forms.css && sass --no-source-map ./src/pickers.scss ./dist/pickers.css && sass --no-source-map ./src/advanced.scss ./dist/advanced.css && sass --no-source-map ./src/utilities.scss ./dist/utilities.css && npm run build:css-presets",
+    "build:css-modules": "sass --no-source-map --style=compressed --no-charset ./src/foundation.scss ./dist/foundation.css && sass --no-source-map ./src/core.scss ./dist/core.css && sass --no-source-map ./src/components.scss ./dist/components.css && sass --no-source-map ./src/forms.scss ./dist/forms.css && sass --no-source-map ./src/pickers.scss ./dist/pickers.css && sass --no-source-map ./src/advanced.scss ./dist/advanced.css && sass --no-source-map ./src/utilities.scss ./dist/utilities.css && npm run build:css-presets",
     "build:css-presets": "sass --no-source-map ./src/presets/compact-minimal.scss ./dist/presets/compact-minimal.css",
     "dev": "concurrently \"rollup -c rollup.config.mjs -w\" \"pnpm run css:watch\"",
     "start": "pnpm run dev",

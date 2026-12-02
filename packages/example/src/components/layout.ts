@@ -1,7 +1,7 @@
 import m, { FactoryComponent, Vnode } from 'mithril';
 import { dashboardSvc, searchIndex, SearchEntry } from '../services/dashboard-service.js';
 import { DashboardGroup } from '../models/dashboard.js';
-import { Sidenav, TextInput, ThemeToggle } from 'mithril-materialized';
+import { getComboboxKeyResult, Sidenav, TextInput, ThemeToggle } from 'mithril-materialized';
 import logo from '../assets/favicon-32x32.png';
 import './layout.css';
 
@@ -31,15 +31,6 @@ const navigateTo = (entry: SearchEntry) => {
 };
 
 const isActive = (route: string) => m.route.get().startsWith(route);
-
-const disableSearchCorrections = (dom: Element) => {
-  const input = dom.querySelector<HTMLInputElement>('input');
-  if (!input) return;
-  (input as HTMLInputElement & { autocorrect: boolean }).autocorrect = false;
-  input.spellcheck = false;
-  input.setAttribute('autocorrect', 'off');
-  input.setAttribute('spellcheck', 'false');
-};
 
 export const Layout: FactoryComponent = () => {
   let isDesktop = window.innerWidth >= DESKTOP_BP;
@@ -125,18 +116,14 @@ export const Layout: FactoryComponent = () => {
           [
             // ── Search ─────────────────────────────────────────────────
             m('li.mm-search-li', [
-              m('.mm-search', {
-                oncreate: ({ dom }) => disableSearchCorrections(dom),
-                onupdate: ({ dom }) => disableSearchCorrections(dom),
-              }, [
+              m('.mm-search', [
                 m(TextInput, {
                   className: 'mm-search-field',
                   placeholder: 'Search components',
                   iconName: 'search',
                   value: searchQuery,
                   canClear: true,
-                  autocomplete: 'off',
-                  autocapitalize: 'none',
+                  suppressNativeSuggestions: true,
                   role: 'combobox',
                   'aria-label': 'Search components',
                   'aria-autocomplete': 'list',
@@ -150,23 +137,28 @@ export const Layout: FactoryComponent = () => {
                     activeSearchIndex = -1;
                   },
                   onkeydown: (event: KeyboardEvent) => {
-                    if (event.isComposing) return;
+                    if (event.isComposing || event.keyCode === 229) return;
                     const currentResults = filteredResults();
-                    if (event.key === 'Escape' && showSearchResults) {
-                      event.preventDefault();
-                      showSearchResults = false;
-                      activeSearchIndex = -1;
-                    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && currentResults.length) {
-                      event.preventDefault();
-                      showSearchResults = true;
-                      activeSearchIndex = event.key === 'ArrowDown'
-                        ? (activeSearchIndex + 1) % currentResults.length
-                        : (activeSearchIndex <= 0 ? currentResults.length - 1 : activeSearchIndex - 1);
+                    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) return;
+                    if ((event.key === 'Escape' && !showSearchResults) ||
+                        (event.key === 'Enter' && (!showSearchResults || activeSearchIndex < 0)) ||
+                        ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !currentResults.length)) return;
+                    const next = getComboboxKeyResult({
+                      key: event.key,
+                      isOpen: showSearchResults,
+                      focusedIndex: activeSearchIndex,
+                      optionCount: currentResults.length,
+                      includeActionRow: false,
+                      wrapNavigation: true,
+                    });
+                    if (next.preventDefault) event.preventDefault();
+                    showSearchResults = next.isOpen;
+                    activeSearchIndex = next.focusedIndex;
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                       requestAnimationFrame(() => {
                         document.getElementById(`mm-component-search-result-${activeSearchIndex}`)?.scrollIntoView({ block: 'nearest' });
                       });
-                    } else if (event.key === 'Enter' && showSearchResults && activeSearchIndex >= 0 && currentResults[activeSearchIndex]) {
-                      event.preventDefault();
+                    } else if (next.action === 'selectFocused' && currentResults[activeSearchIndex]) {
                       selectSearchResult(currentResults[activeSearchIndex]);
                     }
                   },

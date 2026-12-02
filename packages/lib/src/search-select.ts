@@ -6,6 +6,7 @@ import {
   getComboboxViewState,
   rejectAsyncComboboxRequest,
   resolveAsyncComboboxRequest,
+  setNativeSearchSuggestions,
   startAsyncComboboxRequest,
 } from './combobox';
 import { MaterialIcon } from './material-icon';
@@ -122,6 +123,8 @@ export interface SearchSelectI18n {
 
 // Extended SearchSelect attributes that inherit from SelectAttrs
 export interface SearchSelectAttrs<T extends string | number> extends SelectAttrs<T> {
+  /** Disable native text suggestions; defaults to true. Set false to restore them. */
+  suppressNativeSuggestions?: boolean;
   /**
    * Select one option when false. SearchSelect defaults to multiple selection.
    * onchange continues to receive an array in either mode.
@@ -602,7 +605,11 @@ export const SearchSelect = <T extends string | number>(
                 placeholder: searchPlaceholder,
                 value: state.searchTerm || '',
                 oncreate: ({ dom }) => {
+                  setNativeSearchSuggestions(dom as HTMLInputElement, attrs.suppressNativeSuggestions === false);
                   (dom as HTMLInputElement).focus();
+                },
+                onupdate: ({ dom }) => {
+                  setNativeSearchSuggestions(dom as HTMLInputElement, attrs.suppressNativeSuggestions === false);
                 },
                 onclick: (e: MouseEvent) => {
                   e.stopPropagation();
@@ -616,6 +623,7 @@ export const SearchSelect = <T extends string | number>(
                   }
                 },
                 onkeydown: async (e: KeyboardEvent) => {
+                  if (e.isComposing || e.keyCode === 229) return;
                   if (e.key === 'Tab') {
                     state.isOpen = false;
                     state.focusedIndex = -1;

@@ -7,10 +7,10 @@
  */
 [data-mm-preset="compact-minimal"] {
   --mm-density-unit: 4px;
-  --mm-space-1: 4px;
-  --mm-space-2: 8px;
-  --mm-space-3: 12px;
-  --mm-space-4: 16px;
+  --mm-space-1: var(--mm-density-unit);
+  --mm-space-2: calc(var(--mm-density-unit) * 2);
+  --mm-space-3: calc(var(--mm-density-unit) * 3);
+  --mm-space-4: calc(var(--mm-density-unit) * 4);
   --mm-control-height: 32px;
   --mm-field-prefix-width: 24px;
   --mm-row-height: 36px;

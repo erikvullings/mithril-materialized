@@ -1,0 +1,7 @@
+// Minimal foundation for composing only the components an application uses.
+@use 'components/theme-variables';
+@use 'components/normalize';
+@use 'components/global';
+@use 'components/grid';
+@use 'components/typography';
+@use 'components/transitions';

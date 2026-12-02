@@ -7,6 +7,7 @@ import { InputType } from './types';
 import { DoubleRangeSlider, SingleRangeSlider } from './range-slider';
 import { renderFieldChrome } from './utils';
 import { createControllableFieldState } from './controllable-field';
+import { setNativeSearchSuggestions } from './combobox';
 
 const isReadonly = <T>(attrs: InputAttrs<T>): boolean => {
   const legacyReadonly = (attrs as InputAttrs<T> & { readonly?: boolean }).readonly;
@@ -43,6 +44,7 @@ export const TextArea: FactoryComponent<InputAttrs<string>> = () => {
     isValid: true,
     height: undefined as undefined | string,
     active: false,
+    searchSuggestionsConfigured: false,
     textarea: undefined as undefined | HTMLTextAreaElement,
     hiddenDiv: undefined as undefined | HTMLDivElement,
   };
@@ -140,6 +142,7 @@ export const TextArea: FactoryComponent<InputAttrs<string>> = () => {
         onkeyup,
         onblur,
         style,
+        suppressNativeSuggestions,
         ...params
       } = attrs;
 
@@ -187,6 +190,10 @@ export const TextArea: FactoryComponent<InputAttrs<string>> = () => {
             },
             oncreate: ({ dom }) => {
               const textarea = (state.textarea = dom as HTMLTextAreaElement);
+              if (suppressNativeSuggestions !== undefined) {
+                setNativeSearchSuggestions(textarea, !suppressNativeSuggestions);
+                state.searchSuggestionsConfigured = true;
+              }
 
               // For uncontrolled mode, set initial value only
               if (!controlled && attrs.defaultValue !== undefined) {
@@ -211,6 +218,10 @@ export const TextArea: FactoryComponent<InputAttrs<string>> = () => {
             },
             onupdate: ({ dom }) => {
               const textarea = dom as HTMLTextAreaElement;
+              if (suppressNativeSuggestions !== undefined || state.searchSuggestionsConfigured) {
+                setNativeSearchSuggestions(textarea, !suppressNativeSuggestions);
+                state.searchSuggestionsConfigured = true;
+              }
 
               // Recalculate and apply height
               if (state.hiddenDiv) {
@@ -307,6 +318,7 @@ const InputField =
       isValid: true,
       active: false,
       inputElement: null as null | HTMLInputElement,
+      searchSuggestionsConfigured: false,
       // Range-specific state
       isDragging: false,
       activeThumb: null as 'min' | 'max' | null,
@@ -410,6 +422,7 @@ const InputField =
           canClear,
           hideSpinners,
           selectOnFocus,
+          suppressNativeSuggestions,
           ...params
         } = attrs;
 
@@ -488,6 +501,10 @@ const InputField =
             // attributes,
             oncreate: ({ dom }) => {
               const input = (state.inputElement = dom as HTMLInputElement);
+              if (suppressNativeSuggestions !== undefined) {
+                setNativeSearchSuggestions(input, !suppressNativeSuggestions);
+                state.searchSuggestionsConfigured = true;
+              }
               // For uncontrolled mode, set initial value only
               if (!controlled && attrs.defaultValue !== undefined) {
                 input.value = String(attrs.defaultValue);
@@ -498,6 +515,12 @@ const InputField =
                 if (selectOnFocus) {
                   input.select();
                 }
+              }
+            },
+            onupdate: ({ dom }) => {
+              if (suppressNativeSuggestions !== undefined || state.searchSuggestionsConfigured) {
+                setNativeSearchSuggestions(dom as HTMLInputElement, !suppressNativeSuggestions);
+                state.searchSuggestionsConfigured = true;
               }
             },
             onkeyup: onkeyup

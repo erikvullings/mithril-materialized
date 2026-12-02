@@ -6,6 +6,8 @@ export interface ComboboxKeyInput {
   focusedIndex: number;
   optionCount: number;
   includeActionRow: boolean;
+  /** Wrap arrow navigation at either end of the result list. */
+  wrapNavigation?: boolean;
 }
 
 export interface ComboboxKeyResult {
@@ -16,6 +18,36 @@ export interface ComboboxKeyResult {
 }
 
 export type ComboboxViewState = 'loading' | 'error' | 'empty' | 'ready';
+
+type SearchInput = HTMLInputElement | HTMLTextAreaElement;
+const searchInputAttributes = ['autocomplete', 'autocapitalize', 'autocorrect', 'spellcheck'] as const;
+const searchInputOriginals = new WeakMap<SearchInput, Map<string, string | null>>();
+
+/**
+ * Suppress browser suggestions or restore the attributes present before suppression.
+ * Browsers may still apply their own policies for autocomplete.
+ */
+export const setNativeSearchSuggestions = (input: SearchInput, enabled: boolean): void => {
+  if (enabled) {
+    const original = searchInputOriginals.get(input);
+    if (!original) return;
+    for (const [name, value] of original) {
+      if (value === null) input.removeAttribute(name);
+      else input.setAttribute(name, value);
+    }
+    searchInputOriginals.delete(input);
+    return;
+  }
+  if (!searchInputOriginals.has(input)) {
+    searchInputOriginals.set(input, new Map(searchInputAttributes.map((name) => [name, input.getAttribute(name)])));
+  }
+  input.autocomplete = 'off';
+  input.setAttribute('autocapitalize', 'none');
+  (input as SearchInput & { autocorrect: boolean }).autocorrect = false;
+  input.setAttribute('autocorrect', 'off');
+  input.spellcheck = false;
+  input.setAttribute('spellcheck', 'false');
+};
 
 export interface AsyncComboboxState<TOption> {
   options: TOption[];
@@ -56,6 +88,7 @@ export interface SelectionKeyInput<T extends string | number> {
   options: SelectionOption<T>[];
   includeActionRow?: boolean;
   openOnArrowUp?: boolean;
+  wrapNavigation?: boolean;
 }
 
 export interface SelectionInteraction<T extends string | number> {
@@ -109,6 +142,7 @@ export const createSelectionInteraction = <T extends string | number>(): Selecti
     options,
     includeActionRow = false,
     openOnArrowUp = true,
+    wrapNavigation = false,
   }: SelectionKeyInput<T>): ComboboxKeyResult => {
     if (!isHandledKey(key)) {
       return { isOpen, focusedIndex, action: 'none', preventDefault: false };
@@ -134,7 +168,9 @@ export const createSelectionInteraction = <T extends string | number>(): Selecti
       }
       return {
         isOpen: true,
-        focusedIndex: focusableIndices[0] ?? -1,
+        focusedIndex: (key === 'ArrowUp' && wrapNavigation
+          ? focusableIndices[focusableIndices.length - 1]
+          : focusableIndices[0]) ?? -1,
         action: 'open',
         preventDefault: true,
       };
@@ -142,8 +178,11 @@ export const createSelectionInteraction = <T extends string | number>(): Selecti
 
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       const currentPosition = focusableIndices.indexOf(focusedIndex);
-      const nextPosition =
-        key === 'ArrowDown'
+      const nextPosition = wrapNavigation && focusableIndices.length
+        ? currentPosition < 0
+          ? key === 'ArrowDown' ? 0 : focusableIndices.length - 1
+          : (currentPosition + (key === 'ArrowDown' ? 1 : -1) + focusableIndices.length) % focusableIndices.length
+        : key === 'ArrowDown'
           ? Math.min(currentPosition + 1, focusableIndices.length - 1)
           : Math.max(currentPosition < 0 ? 0 : currentPosition - 1, 0);
 
@@ -176,6 +215,7 @@ export const getComboboxKeyResult = ({
   focusedIndex,
   optionCount,
   includeActionRow,
+  wrapNavigation,
 }: ComboboxKeyInput): ComboboxKeyResult =>
   createSelectionInteraction<number>().keyboard({
     key,
@@ -183,6 +223,7 @@ export const getComboboxKeyResult = ({
     focusedIndex,
     options: Array.from({ length: Math.max(0, optionCount) }, (_, id) => ({ id })),
     includeActionRow,
+    wrapNavigation,
   });
 
 export const getComboboxOptionId = (baseId: string, optionIndex: number): string => `${baseId}-option-${optionIndex}`;

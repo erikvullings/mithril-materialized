@@ -298,12 +298,12 @@ body.keyboard-focused {
   .select-dropdown.dropdown-content li:hover,
   .dropdown-content li:hover,
   .dropdown-content li.active {
-    background-color: #444 !important;
+    background-color: var(--mm-dropdown-hover, #444) !important;
   }
 
   .chip {
-    background-color: #424242 !important;
-    color: var(--mm-text-secondary) !important;
+    background-color: var(--mm-chip-bg, #424242) !important;
+    color: var(--mm-chip-text, var(--mm-text-secondary)) !important;
   }
 }
 
@@ -313,12 +313,12 @@ body.keyboard-focused {
     .select-dropdown.dropdown-content li:hover,
     .dropdown-content li:hover,
     .dropdown-content li.active {
-      background-color: #444 !important;
+      background-color: var(--mm-dropdown-hover, #444) !important;
     }
 
     .chip {
-      background-color: #424242 !important;
-      color: var(--mm-text-secondary) !important;
+      background-color: var(--mm-chip-bg, #424242) !important;
+      color: var(--mm-chip-text, var(--mm-text-secondary)) !important;
     }
   }
 }

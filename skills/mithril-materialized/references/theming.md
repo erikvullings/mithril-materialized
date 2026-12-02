@@ -83,7 +83,9 @@ Override documented `--mm-*` custom properties at application scope:
 }
 ```
 
-Prefer semantic tokens over targeting internal selectors. Scope product-specific variants beneath an application class or data attribute so defaults remain predictable.
+Prefer semantic tokens over targeting internal selectors. Scope product-specific variants beneath an application class or data attribute so defaults remain predictable. Component-specific properties such as `--mm-button-background`, `--mm-chip-text`, `--mm-chip-bg`, and `--mm-dropdown-hover` are optional hooks with fallbacks; define only the overrides needed. `--mm-button-background` and `--mm-chip-text` are unset by default so their fallback colors can follow scoped primary and secondary text colors. Not every style uses a token.
+
+For Compact Minimal, set `--mm-density-unit` on the preset root to scale its spacing tokens, or override individual `--mm-space-*` properties.
 
 ## Modular CSS
 
@@ -96,6 +98,15 @@ Use `index.css` by default. For an intentionally curated bundle, import `core.cs
 - `utilities.css`
 
 The Compact Minimal preset is separate and must be imported explicitly. Verify all component categories used by the application are covered when replacing `index.css` with modular imports.
+
+For smaller bundles, compose Sass in one compilation with the Node package importer:
+
+```scss
+@use 'pkg:mithril-materialized/sass/foundation.scss';
+@use 'pkg:mithril-materialized/sass/components/_buttons.scss';
+```
+
+Run `sass --pkg-importer=node --style=compressed app.scss app.css` and add the partials required by the app. Sass emits shared dependencies once. `foundation.css` is also available as a standalone foundation, but contains no component styles or color utility classes; do not import it alongside the Sass foundation. Broad prebuilt modules may overlap, so measure the resulting bundle.
 
 ## Theme verification
 

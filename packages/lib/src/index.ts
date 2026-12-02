@@ -16,6 +16,7 @@ export {
   getComboboxViewState,
   rejectAsyncComboboxRequest,
   resolveAsyncComboboxRequest,
+  setNativeSearchSuggestions,
   startAsyncComboboxRequest,
 } from './combobox';
 export type {

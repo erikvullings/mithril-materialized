@@ -2,6 +2,7 @@ import m from 'mithril';
 import { uniqueId } from './utils';
 import { HelperText, Label } from './label';
 import { MaterialIcon } from './material-icon';
+import { setNativeSearchSuggestions } from './combobox';
 
 export interface ChipData {
   tag: string;
@@ -23,6 +24,8 @@ export interface ChipsAttrs {
     limit?: number;
     minLength?: number;
   };
+  /** Disable native text suggestions; defaults to true when autocompleteOptions is provided. */
+  suppressNativeSuggestions?: boolean;
   limit?: number;
   required?: boolean;
   isMandatory?: boolean;
@@ -59,6 +62,7 @@ export const Chips: m.FactoryComponent<ChipsAttrs> = () => {
   };
 
   let currentVnode: m.VnodeDOM<ChipsAttrs, any> | null = null;
+  let searchSuggestionsConfigured = false;
 
   const processAutocompleteData = (
     data: Record<string, string | null> | AutocompleteOption[]
@@ -158,6 +162,7 @@ export const Chips: m.FactoryComponent<ChipsAttrs> = () => {
   };
 
   const handleKeydown = (e: KeyboardEvent) => {
+    if (e.isComposing || e.keyCode === 229) return;
     const target = e.target as HTMLInputElement;
 
     if (state.showAutocomplete) {
@@ -299,6 +304,20 @@ export const Chips: m.FactoryComponent<ChipsAttrs> = () => {
               title: 'label',
               value: state.inputValue,
               placeholder: getPlaceholder(),
+              oncreate: ({ dom }) => {
+                const suppress = attrs.suppressNativeSuggestions ?? !!attrs.autocompleteOptions;
+                if (suppress || attrs.suppressNativeSuggestions !== undefined) {
+                  setNativeSearchSuggestions(dom as HTMLInputElement, !suppress);
+                  searchSuggestionsConfigured = true;
+                }
+              },
+              onupdate: ({ dom }) => {
+                const suppress = attrs.suppressNativeSuggestions ?? !!attrs.autocompleteOptions;
+                if (suppress || attrs.suppressNativeSuggestions !== undefined || searchSuggestionsConfigured) {
+                  setNativeSearchSuggestions(dom as HTMLInputElement, !suppress);
+                  searchSuggestionsConfigured = true;
+                }
+              },
               oninput: (e: InputEvent) => {
                 state.inputValue = (e.target as HTMLInputElement).value;
                 updateAutocomplete();

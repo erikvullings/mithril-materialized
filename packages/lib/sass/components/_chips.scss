@@ -11,7 +11,7 @@
   height: 32px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--mm-text-secondary, rgba(0,0,0,.6));
+  color: var(--mm-chip-text, var(--mm-text-secondary, rgba(0,0,0,.6)));
   line-height: 32px;
   padding: 0 12px;
   border-radius: 16px;

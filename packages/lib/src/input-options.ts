@@ -25,6 +25,8 @@ export interface InputAttrs<T = string> extends Attributes {
    * @default 'on'
    */
   autocomplete?: 'on' | 'off';
+  /** Disable browser autocomplete, autocorrection, capitalization and spellcheck for search fields. */
+  suppressNativeSuggestions?: boolean;
   /**
    * The pattern property sets or returns the value of the pattern attribute of
    * a text field. The pattern attribute specifies a regular expression that the

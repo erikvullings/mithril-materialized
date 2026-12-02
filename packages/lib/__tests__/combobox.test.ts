@@ -182,6 +182,14 @@ describe('combobox compatibility primitives', () => {
     expect(up.focusedIndex).toBe(0);
   });
 
+  it('can wrap arrow navigation without changing the default clamped behavior', () => {
+    const base = { isOpen: true, optionCount: 2, includeActionRow: false };
+    expect(getComboboxKeyResult({ ...base, key: 'ArrowDown', focusedIndex: 1 }).focusedIndex).toBe(1);
+    expect(getComboboxKeyResult({ ...base, key: 'ArrowDown', focusedIndex: 1, wrapNavigation: true }).focusedIndex).toBe(0);
+    expect(getComboboxKeyResult({ ...base, key: 'ArrowUp', focusedIndex: -1, wrapNavigation: true }).focusedIndex).toBe(1);
+    expect(getComboboxKeyResult({ ...base, key: 'ArrowUp', focusedIndex: 0, isOpen: false, wrapNavigation: true }).focusedIndex).toBe(1);
+  });
+
   it('returns action to select focused option on Enter', () => {
     const result = getComboboxKeyResult({
       key: 'Enter',

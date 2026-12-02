@@ -4,6 +4,7 @@ import { InputAttrs } from './input-options';
 import { Label, HelperText } from './label';
 import { createControllableFieldState } from './controllable-field';
 import { Icon } from './icon';
+import { setNativeSearchSuggestions } from './combobox';
 
 export interface AutoCompleteAttrs extends InputAttrs<string> {
   /** The data object defining the autocomplete options */
@@ -195,6 +196,7 @@ export const Autocomplete: FactoryComponent<AutoCompleteAttrs> = () => {
         data = {},
         limit = Infinity,
         minLength = 1,
+        suppressNativeSuggestions = true,
         ...params
       } = attrs;
 
@@ -231,11 +233,15 @@ export const Autocomplete: FactoryComponent<AutoCompleteAttrs> = () => {
             value: currentValue,
             oncreate: (vnode) => {
               state.inputElement = vnode.dom as HTMLInputElement;
+              setNativeSearchSuggestions(state.inputElement, !suppressNativeSuggestions);
 
               // Set initial value for uncontrolled mode
               if (!controlled && attrs.defaultValue) {
                 (vnode.dom as HTMLInputElement).value = attrs.defaultValue;
               }
+            },
+            onupdate: ({ dom }) => {
+              setNativeSearchSuggestions(dom as HTMLInputElement, !suppressNativeSuggestions);
             },
             oninput: (e: Event) => {
               const target = e.target as HTMLInputElement;
@@ -253,6 +259,7 @@ export const Autocomplete: FactoryComponent<AutoCompleteAttrs> = () => {
               }
             },
             onkeydown: (e: KeyboardEvent) => {
+              if (e.isComposing || e.keyCode === 229) return;
               handleKeydown(e, attrs);
 
               // Call original onkeydown if provided

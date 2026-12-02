@@ -630,31 +630,51 @@ import 'mithril-materialized/index.css';
 
 ### Modular CSS architecture
 
-**Tree-shakable CSS modules** for optimal bundle sizes! Import only the CSS you need:
+Choose the full stylesheet or the existing broad modules:
 
 ```typescript
-// Option 1: Import everything (64KB total)
 import 'mithril-materialized/index.css';
 
-// Option 2: Import only what you need (modular approach)
-import 'mithril-materialized/core.css';      // Essential styles (18KB)
-import 'mithril-materialized/forms.css';     // Form components only
-import 'mithril-materialized/components.css'; // Interactive components
-
-// Option 3: Advanced components only when needed
-import 'mithril-materialized/pickers.css';   // Date/Time pickers
-import 'mithril-materialized/advanced.css';  // Carousel, sidenav, etc.
-import 'mithril-materialized/utilities.css'; // Badges, icons, cards
+// Alternatively, use core.css and the broad modules your app needs.
+// Modules can overlap; measure the combined output.
 ```
 
 **CSS Modules Available:**
 
-- `core.css` (18KB) - Essential foundation (normalize, grid, typography, variables)
+- `core.css` - Foundation plus additional shared styles
 - `components.css` - Interactive components (buttons, dropdowns, modals, tabs)
 - `forms.css` - All form components (inputs, selects, switches, file upload)
 - `pickers.css` - Date and time picker components
 - `advanced.css` - Specialized components (carousel, sidenav, navbar, preloader)
 - `utilities.css` - Visual utilities (badges, cards, icons, toast, chips)
+
+For a smaller, selectively composed bundle, use the Sass Node package importer and compile once:
+
+```scss
+@use 'pkg:mithril-materialized/sass/foundation.scss';
+@use 'pkg:mithril-materialized/sass/components/_buttons.scss';
+@use 'pkg:mithril-materialized/sass/components/forms/_input-fields.scss';
+@use 'pkg:mithril-materialized/sass/components/forms/_checkboxes.scss';
+```
+
+For example, `sass --pkg-importer=node --style=compressed app.scss app.css`. Add the partials for every component and utility you use; their shared Sass dependencies are emitted once. The standalone `mithril-materialized/foundation.css` contains only the foundation, not component styles or color utility classes. Do not combine it with the Sass foundation in the same bundle.
+
+On the current build, `index.min.css` is about 41 kB gzip, the foundation alone about 6 kB, and the above composition about 11 kB. Sizes vary with components and compression. The normal `index.css` remains the simplest complete option.
+
+Component-specific `--mm-*` hooks with fallbacks are optional overrides, not required declarations. Set them at the root or a component scope, for example `--mm-button-background` and `--mm-chip-text`; when unset they fall back to the local primary and secondary text colors. Not every CSS value currently uses a token. See the [Sass guide](packages/lib/SASS_USAGE.md) for composition details.
+
+Search widgets (`Autocomplete`, `SearchSelect`, and `CommandPalette`) suppress browser text suggestions by default; `Chips` does so when custom autocomplete is configured. Pass `suppressNativeSuggestions: false` to opt out. `TextInput` and `TextArea` preserve browser defaults unless passed `suppressNativeSuggestions: true`. Browser policies may still show their own suggestions.
+
+For a custom Mithril search field, use `setNativeSearchSuggestions` in both lifecycle hooks. Pass `true` later to restore the previous attributes. `getComboboxKeyResult` provides reusable keyboard navigation, with optional `wrapNavigation`.
+
+```typescript
+import m from 'mithril';
+import { setNativeSearchSuggestions } from 'mithril-materialized';
+
+const suppress = ({ dom }: m.VnodeDOM) =>
+  setNativeSearchSuggestions(dom as HTMLInputElement, false);
+m('input', { oncreate: suppress, onupdate: suppress });
+```
 
 ### Compact Minimal preset
 

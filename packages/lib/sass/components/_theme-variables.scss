@@ -35,7 +35,6 @@
   --mm-input-text: var(--mm-text-primary);
   
   // Button colors
-  --mm-button-background: var(--mm-primary-color);
   --mm-button-text: #ffffff;
   --mm-button-flat-text: var(--mm-primary-color);
   
@@ -53,7 +52,6 @@
   
   // Chip colors
   --mm-chip-bg: #e4e4e4;
-  --mm-chip-text: var(--mm-text-secondary);
 
   // Avatar colors
   --mm-avatar-background: #e4e4e4;
@@ -139,7 +137,6 @@ body {
   --mm-input-text: var(--mm-text-primary);
   
   // Button colors
-  --mm-button-background: var(--mm-primary-color);
   --mm-button-text: #000000;
   --mm-button-flat-text: var(--mm-primary-color);
   
@@ -160,7 +157,6 @@ body {
   
   // Chip colors
   --mm-chip-bg: #424242;
-  --mm-chip-text: var(--mm-text-secondary);
 
   // Avatar colors
   --mm-avatar-background: #424242;
@@ -229,7 +225,6 @@ body {
     --mm-input-border-focus: var(--mm-primary-color);
     --mm-input-text: var(--mm-text-primary);
     
-    --mm-button-background: var(--mm-primary-color);
     --mm-button-text: #000000;
     --mm-button-flat-text: var(--mm-primary-color);
     
@@ -244,6 +239,8 @@ body {
     --mm-shadow-umbra: rgba(0, 0, 0, 0.5);
     --mm-shadow-penumbra: rgba(0, 0, 0, 0.36);
     --mm-shadow-ambient: rgba(0, 0, 0, 0.3);
+
+    --mm-chip-bg: #424242;
 
     // Avatar colors (auto dark theme)
     --mm-avatar-background: #424242;
