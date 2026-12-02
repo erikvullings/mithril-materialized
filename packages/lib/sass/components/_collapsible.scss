@@ -39,8 +39,13 @@
     background-color: var(--mm-row-hover, variables.$collection-hover-bg-color);
   }
 
-  &:focus {
-    outline: 0;
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mm-primary-color, variables.$primary-color);
+    outline-offset: -2px;
   }
 
   :is(i.material-icons, svg.mm-icon) {

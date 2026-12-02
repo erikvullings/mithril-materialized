@@ -90,7 +90,7 @@ Components marked with an * are not included in the original materialize-css lib
   - ToggleButton* (single toggle button component)
 - [Collections](https://erikvullings.github.io/mithril-materialized/#!/collections)
   - Basic, Link and Avatar Collections
-  - Collapsible or accordion
+  - Collapsible or accordion (native disclosure controls, operable with Enter and Space)
 - [Theme & Upload](https://erikvullings.github.io/mithril-materialized/#!/theme)
   - ThemeSwitcher* (light/dark/auto theme switching)
   - ThemeToggle* (simple light/dark toggle)

@@ -317,6 +317,7 @@ export const CollectionsPage = () => {
         }),
 
         m('h3.header[id=collapsible]', 'Collapsible (accordion)'),
+        m('p', 'Focus a heading and press Enter or Space to expand or collapse it.'),
         m(
           '.row',
           m(Collapsible, {
