@@ -2,7 +2,7 @@ import m, { FactoryComponent, Attributes, Vnode } from 'mithril';
 import { Icon } from './icon';
 
 export interface CollapsibleItem extends Attributes {
-  /** Header of the collabsible item, may contain HTML or may be a Vnode */
+  /** Header of the collapsible item. Provide a text label for accessible disclosure controls. */
   header?: string | Vnode<any, any>;
   /** Body of the collabsible item, may contain HTML or may be a Vnode */
   body?: string | Vnode<any, any>;
@@ -29,32 +29,43 @@ export const CollapsibleItem: FactoryComponent<
 > = () => {
   return {
     view: ({ attrs: { header, body, iconName, isActive, onToggle } }) => {
+      const content = m(
+        '.collapsible-body',
+        {
+          style: {
+            display: isActive ? 'block' : 'none',
+          },
+        },
+        body ? (typeof body === 'string' ? m('div', { innerHTML: body }) : body) : undefined
+      );
       return m('li', { className: isActive ? 'active' : '' }, [
         header || iconName
-          ? m(
-              '.collapsible-header',
-              {
-                onclick: onToggle,
-              },
-              [
-                iconName ? m(Icon, { iconName }) : undefined,
-                header
-                  ? typeof header === 'string'
-                    ? m('span.collapsible-header-text', header)
-                    : m('.collapsible-header-content', header)
-                  : undefined,
-              ]
-            )
-          : undefined,
-        m(
-          '.collapsible-body',
-          {
-            style: {
-              display: isActive ? 'block' : 'none',
-            },
-          },
-          body ? (typeof body === 'string' ? m('div', { innerHTML: body }) : body) : undefined
-        ),
+          ? m('details', { open: isActive }, [
+              m(
+                'summary.collapsible-header',
+                {
+                  'aria-label': !header ? iconName : undefined,
+                  onclick: (event: MouseEvent) => {
+                    if (
+                      event.target instanceof Element &&
+                      event.target.closest('a, button, input, select, textarea, label, [contenteditable="true"]')
+                    ) return;
+                    event.preventDefault();
+                    onToggle();
+                  },
+                },
+                [
+                  iconName ? m(Icon, { iconName }) : undefined,
+                  header
+                    ? typeof header === 'string'
+                      ? m('span.collapsible-header-text', header)
+                      : m('.collapsible-header-content', header)
+                    : undefined,
+                ]
+              ),
+              content,
+            ])
+          : content,
       ]);
     },
   };
